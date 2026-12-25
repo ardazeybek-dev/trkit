@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from typing import Annotated
 
 import typer
@@ -145,6 +146,10 @@ def plaka(
 
 def main() -> None:
     """Console script entry point."""
+    # Redirected output on Windows defaults to an ANSI code page such as cp1254.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
     app()
 
 

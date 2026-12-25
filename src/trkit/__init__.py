@@ -4,7 +4,7 @@ from .plates import PLATES, city_from_plate, plate_from_city
 from .text import asciify, lower, search_key, slugify, title, upper
 from .validate import is_valid_iban, is_valid_tckn
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "PLATES",

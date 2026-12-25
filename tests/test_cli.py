@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+
 import pytest
 from typer.testing import CliRunner
 
@@ -110,3 +114,14 @@ def test_search_key_command():
     result = run("key", "SIVI SABUN")
     assert result.exit_code == 0
     assert result.stdout.strip() == "sivi sabun"
+
+
+def test_redirected_output_is_utf8():
+    """The installed command must not depend on the Windows code page."""
+    result = subprocess.run(
+        [sys.executable, "-m", "trkit.cli", "upper", "ışık 😀 iş"],
+        capture_output=True,
+        env={**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1254"},
+        check=True,
+    )
+    assert result.stdout.decode("utf-8").strip() == "IŞIK 😀 İŞ"
