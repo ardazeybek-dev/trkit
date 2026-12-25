@@ -131,6 +131,7 @@ is usable outside Turkish-speaking teams. **The library API is unchanged.**
 - `--ayirici` is now `--separator` (short flag `-s`).
 - Validation commands print `valid` / `invalid` instead of `geçerli` / `geçersiz`.
   Exit codes are unchanged, so shell scripts checking the exit status keep working.
+- `plate_from_city` finds names typed without Turkish letters: `Istanbul`, `Hakkari`.
 
 ### 0.1.0
 

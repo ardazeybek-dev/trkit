@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .text import lower
+from .text import asciify, lower
 
 __all__ = ["PLATES", "city_from_plate", "plate_from_city"]
 
@@ -29,9 +29,14 @@ PLATES: dict[int, str] = {
 }
 # fmt: on
 
-# Reverse mapping from province name to plate code. Keys are lower-cased with
-# Turkish rules so "istanbul", "İSTANBUL" and "İstanbul" all resolve the same.
-_BY_CITY: dict[str, int] = {lower(city): code for code, city in PLATES.items()}
+
+def _key(city: str) -> str:
+    return asciify(lower(city.strip())).lower()
+
+
+# Reverse mapping from province name to plate code. Keys are folded to lower-case
+# ASCII so "İSTANBUL", "Istanbul" and "Hakkari" all resolve. No two provinces collide.
+_BY_CITY: dict[str, int] = {_key(city): code for code, city in PLATES.items()}
 
 
 def city_from_plate(code: int | str) -> str | None:
@@ -54,13 +59,15 @@ def city_from_plate(code: int | str) -> str | None:
 def plate_from_city(city: str) -> int | None:
     """Return the plate code for a province name, or ``None`` if not found.
 
-    Case-insensitive.
+    Case and Turkish letters do not matter.
 
     >>> plate_from_city("İSTANBUL")
     34
     >>> plate_from_city("Ankara")
     6
+    >>> plate_from_city("Sanliurfa")
+    63
     >>> plate_from_city("Berlin") is None
     True
     """
-    return _BY_CITY.get(lower(city.strip()))
+    return _BY_CITY.get(_key(city))

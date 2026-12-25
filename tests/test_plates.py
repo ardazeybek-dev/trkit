@@ -1,6 +1,6 @@
 import pytest
 
-from trkit import PLATES, city_from_plate, plate_from_city
+from trkit import PLATES, asciify, city_from_plate, plate_from_city
 
 
 def test_has_eighty_one_provinces():
@@ -48,6 +48,19 @@ def test_round_trip_is_consistent():
     for code, city in PLATES.items():
         assert plate_from_city(city) == code
         assert city_from_plate(code) == city
+
+
+@pytest.mark.parametrize(
+    ("city", "code"),
+    [("Istanbul", 34), ("IZMIR", 35), ("Hakkari", 30), ("sanliurfa", 63), ("IGDIR", 76)],
+)
+def test_names_without_turkish_letters(city, code):
+    assert plate_from_city(city) == code
+
+
+def test_every_name_resolves_in_plain_ascii():
+    for code, city in PLATES.items():
+        assert plate_from_city(asciify(city)) == plate_from_city(asciify(city).upper()) == code
 
 
 def test_city_names_are_unique():
