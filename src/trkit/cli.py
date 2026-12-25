@@ -58,6 +58,14 @@ def slug(
 
 
 @app.command()
+def key(
+    text_: Annotated[str, typer.Argument(metavar="TEXT", help="Text to fold.")],
+) -> None:
+    """Fold text for searching: SIVI, sıvı and sivi give the same key."""
+    typer.echo(text.search_key(text_))
+
+
+@app.command()
 def upper(
     text_: Annotated[str, typer.Argument(metavar="TEXT", help="Text to upper-case.")],
 ) -> None:

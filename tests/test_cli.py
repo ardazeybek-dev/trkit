@@ -104,3 +104,9 @@ def test_plaka_alias_still_works():
 def test_unknown_command_is_an_error():
     result = run("no-such-command", "x")
     assert result.exit_code != 0
+
+
+def test_search_key_command():
+    result = run("key", "SIVI SABUN")
+    assert result.exit_code == 0
+    assert result.stdout.strip() == "sivi sabun"

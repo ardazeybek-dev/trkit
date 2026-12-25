@@ -1,6 +1,6 @@
 import pytest
 
-from trkit import asciify, lower, slugify, title, upper
+from trkit import asciify, lower, search_key, slugify, title, upper
 
 
 @pytest.mark.parametrize(
@@ -114,3 +114,34 @@ def test_slugify_output_is_url_safe():
     assert all(ch.isalnum() or ch == "-" for ch in slug)
     assert not slug.startswith("-")
     assert not slug.endswith("-")
+
+
+@pytest.mark.parametrize(
+    ("typed", "key"),
+    [
+        ("SIVI SABUN", "sivi sabun"),
+        ("sıvı sabun", "sivi sabun"),
+        ("  Sivi\tSabun ", "sivi sabun"),
+        ("İPEK", "ipek"),
+        ("ıpek", "ipek"),
+        ("i\u0307pek", "ipek"),  # what "İpek".lower() leaves behind in Python, PHP and JavaScript
+        ("I\u0307pek", "ipek"),  # İ as two characters, the way macOS writes file names
+        ("Çiğ Köfte (250 gr)", "cig kofte (250 gr)"),
+        ("Hâlâ", "hala"),
+        ("ﬁstık", "fistik"),
+        ("Straße", "strasse"),
+        ("", ""),
+    ],
+)
+def test_search_key(typed, key):
+    assert search_key(typed) == key
+    assert search_key(key) == key
+
+
+def test_search_key_finds_part_of_a_name():
+    assert search_key("KLİNİĞİ") in search_key("Işık Kliniği")
+
+
+def test_dotted_i_written_as_two_characters():
+    assert lower("I\u0307ZMI\u0307R") == "izmir"
+    assert upper("i\u0307zmi\u0307r") == "İZMİR"

@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-__all__ = ["asciify", "lower", "slugify", "title", "upper"]
+__all__ = ["asciify", "lower", "search_key", "slugify", "title", "upper"]
 
 # Letters that must be mapped before lower-casing. In Python "İ".lower()
 # produces two code points ("i" + combining dot), so we map it up front.
@@ -45,6 +45,7 @@ def lower(text: str) -> str:
     >>> lower("İSTANBUL")
     'istanbul'
     """
+    text = text.replace("I\u0307", "İ")  # İ stored as two characters
     return "".join(_LOWER_MAP.get(ch, ch) for ch in text).lower()
 
 
@@ -56,6 +57,7 @@ def upper(text: str) -> str:
     >>> upper("ığdır")
     'IĞDIR'
     """
+    text = text.replace("i\u0307", "i")
     return "".join(_UPPER_MAP.get(ch, ch) for ch in text).upper()
 
 
@@ -80,6 +82,20 @@ def asciify(text: str) -> str:
     mapped = "".join(_ASCII_MAP.get(ch, ch) for ch in text)
     decomposed = unicodedata.normalize("NFKD", mapped)
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def search_key(text: str) -> str:
+    """Fold text so that different spellings of the same word compare equal.
+
+    Case, Turkish letters, accents and extra spaces are ignored. Build the key
+    of the stored text and of what the user typed, then compare the two.
+
+    >>> search_key("SIVI Sabun") == search_key("sıvı sabun") == search_key("sivi  sabun")
+    True
+    >>> search_key("işık") in search_key("Işık Kliniği")
+    True
+    """
+    return " ".join(asciify(lower(text)).casefold().split())
 
 
 def slugify(text: str, separator: str = "-") -> str:
