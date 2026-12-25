@@ -40,7 +40,7 @@ plate validators and Zod schemas, are in
 ## Library usage
 
 ```python
-from trkit import upper, lower, title, slugify, asciify, search_key
+from trkit import upper, lower, title, slugify, asciify, search_key, sort_key
 from trkit import is_valid_tckn, is_valid_iban
 from trkit import city_from_plate, plate_from_city
 
@@ -53,6 +53,8 @@ slugify("Merhaba Dünya", "_")     # 'merhaba_dunya'
 
 # A search box that finds "SIVI SABUN" whether the user types SIVI, sıvı or sivi
 [p for p in products if search_key(query) in search_key(p.name)]
+
+sorted(["şeker", "su", "çay", "cam"], key=sort_key)  # ['cam', 'çay', 'su', 'şeker']
 
 is_valid_tckn("10000000146")                       # True
 is_valid_iban("TR33 0006 1005 1978 6457 8413 26")  # True
@@ -101,6 +103,7 @@ Run `trkit --help` for the full command list.
 | `asciify(text)` | Fold Turkish letters down to ASCII |
 | `slugify(text, separator="-")` | Produce a URL-safe slug |
 | `search_key(text)` | Fold case, Turkish letters, accents and extra spaces, for searching |
+| `sort_key(text)` | Key for `sorted`: Turkish alphabet order, ç after c and ı before i |
 | `is_valid_tckn(value)` | Turkish national ID checksum validation |
 | `is_valid_iban(value)` | Türkiye IBAN mod-97 validation |
 | `city_from_plate(code)` | Plate code → province name |

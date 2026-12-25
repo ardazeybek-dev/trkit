@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-__all__ = ["asciify", "lower", "search_key", "slugify", "title", "upper"]
+__all__ = ["asciify", "lower", "search_key", "slugify", "sort_key", "title", "upper"]
 
 # Letters that must be mapped before lower-casing. In Python "İ".lower()
 # produces two code points ("i" + combining dot), so we map it up front.
@@ -35,6 +35,10 @@ _ASCII_MAP = {
     "ü": "u", "Ü": "U",
 }
 # fmt: on
+
+# The Turkish alphabet, with q, w and x placed where they sit in the Latin one.
+# Letters move to a range starting at U+2000: after digits, spaces and punctuation.
+_RANK = {ch: chr(0x2000 + i) for i, ch in enumerate("abcçdefgğhıijklmnoöpqrsştuüvwxyz")}
 
 
 def lower(text: str) -> str:
@@ -69,7 +73,8 @@ def title(text: str) -> str:
     >>> title("izmir kuş cenneti")
     'İzmir Kuş Cenneti'
     """
-    parts = re.split(r"(\s+)", text)
+    # İ may be stored as two characters: i or I and a combining dot.
+    parts = re.split(r"(\s+)", re.sub("[iI]\u0307", "İ", text))
     return "".join(p if p.isspace() else upper(p[:1]) + lower(p[1:]) for p in parts)
 
 
@@ -96,6 +101,24 @@ def search_key(text: str) -> str:
     True
     """
     return " ".join(asciify(lower(text)).casefold().split())
+
+
+def sort_key(text: str) -> tuple[str, str]:
+    """Key that sorts text the way a Turkish reader expects.
+
+    ç comes after c, ğ after g, ı before i, ö after o, ş after s and ü after u.
+    A letter with another accent sorts with its base letter. Case only breaks
+    ties.
+
+    >>> sorted(["şeker", "su", "çay", "zeytin", "cam"], key=sort_key)
+    ['cam', 'çay', 'su', 'şeker', 'zeytin']
+    >>> sorted(["Hâkim", "Habip", "Hakan"], key=sort_key)
+    ['Habip', 'Hakan', 'Hâkim']
+    """
+    # macOS file names store ş as s and a combining cedilla: join them first.
+    text = unicodedata.normalize("NFC", text)
+    folded = (_RANK.get(ch) or _RANK.get(asciify(ch), ch) for ch in lower(text))
+    return "".join(folded), text
 
 
 def slugify(text: str, separator: str = "-") -> str:

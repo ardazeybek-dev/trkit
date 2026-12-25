@@ -1,6 +1,8 @@
+import unicodedata
+
 import pytest
 
-from trkit import asciify, lower, search_key, slugify, title, upper
+from trkit import asciify, lower, search_key, slugify, sort_key, title, upper
 
 
 @pytest.mark.parametrize(
@@ -145,3 +147,23 @@ def test_search_key_finds_part_of_a_name():
 def test_dotted_i_written_as_two_characters():
     assert lower("I\u0307ZMI\u0307R") == "izmir"
     assert upper("i\u0307zmi\u0307r") == "İZMİR"
+
+
+def test_sort_key_follows_the_turkish_alphabet():
+    alphabet = list("abcçdefgğhıijklmnoöprsştuüvyz")
+    assert sorted(reversed(alphabet), key=sort_key) == alphabet
+    assert sorted(["b", "a", "A", "Ç"], key=sort_key) == ["A", "a", "b", "Ç"]
+
+
+def test_sort_key_puts_an_accented_letter_with_its_base_letter():
+    names = ["Hâkim", "kâr", "Habip", "kaan", "Hakan", "kar", "eda", "élan"]
+    expected = ["eda", "élan", "Habip", "Hakan", "Hâkim", "kaan", "kar", "kâr"]
+    assert sorted(names, key=sort_key) == expected
+
+
+def test_letters_stored_as_two_characters():
+    names = ["şeker", "su", "çay", "cam", "İzmir", "Iğdır"]
+    decomposed = [unicodedata.normalize("NFD", name) for name in names]
+    in_order = [unicodedata.normalize("NFC", n) for n in sorted(decomposed, key=sort_key)]
+    assert in_order == ["cam", "çay", "Iğdır", "İzmir", "su", "şeker"]
+    assert title("i\u0307zmir") == "İzmir"
